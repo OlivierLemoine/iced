@@ -701,6 +701,12 @@ impl graphics::Compositor for Compositor {
     }
 
     fn configure_surface(&mut self, surface: &mut Self::Surface, width: u32, height: u32) {
+        // A window can legitimately be created with a zero size: on the Web, `winit` only
+        // learns the canvas size asynchronously, through a `ResizeObserver`. Keep the
+        // buffers valid until a real size arrives, instead of panicking.
+        let width = width.max(1);
+        let height = height.max(1);
+
         surface
             .window
             .resize(
